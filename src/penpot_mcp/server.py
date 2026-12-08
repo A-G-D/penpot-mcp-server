@@ -1546,6 +1546,29 @@ async def upload_media(file_id: str, name: str, url: str) -> str:
     return json.dumps(result, indent=2, default=str)
 
 
+@_legacy_tool()
+async def upload_font(
+    team_id: str,
+    font_family: str,
+    url: str,
+    font_weight: str = "400",
+    font_style: str = "normal",
+) -> str:
+    """Upload a font file from a URL to a team as a variant of a custom font.
+
+    Args:
+        team_id: The team UUID.
+        font_family: Family name; files uploaded under the same name share one font.
+        url: Public URL of a TTF, OTF, WOFF or WOFF2 file.
+        font_weight: Weight of the file: "100" to "900" or "950".
+        font_style: Style of the file: "normal" or "italic".
+    """
+    from penpot_mcp.tools.media import upload_font as _upload_font
+
+    result = await _upload_font(team_id, font_family, url, font_weight, font_style)
+    return json.dumps(result, indent=2)
+
+
 # ═══════════════════════════════════════════════════════════════
 # Category 7: Database & Advanced
 # ═══════════════════════════════════════════════════════════════

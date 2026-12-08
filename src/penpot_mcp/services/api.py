@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import ipaddress
 import json
 import logging
@@ -495,6 +496,34 @@ class PenpotAPI:
             "create-file-media-object-from-url",
             {"file-id": file_id, "name": name, "url": safe_url},
         )
+
+    async def create_font_variant(
+        self,
+        team_id: str,
+        font_id: str,
+        font_family: str,
+        font_weight: int,
+        font_style: str,
+        mtype: str,
+        data: bytes,
+    ) -> None:
+        """Upload a font file as Transit, because JSON cannot carry its bytes."""
+        assert self._client is not None, "API client not connected"
+        body = [
+            "^ ",
+            "~:team-id", f"~u{team_id}",
+            "~:font-id", f"~u{font_id}",
+            "~:font-family", _escape_transit_string(font_family),
+            "~:font-weight", font_weight,
+            "~:font-style", font_style,
+            "~:data", ["^ ", mtype, "~b" + base64.b64encode(data).decode()],
+        ]
+        resp = await self._client.post(
+            "/api/rpc/command/create-font-variant",
+            content=json.dumps(body),
+            headers={"Content-Type": "application/transit+json"},
+        )
+        resp.raise_for_status()
 
     # ── Snapshots ────────────────────────────────────────────
 

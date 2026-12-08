@@ -23,7 +23,7 @@ By default (`MCP_TOOL_MODE=compressed`), Penpot MCP registers **14 polymorphic d
 | `text` | `get`, `set_content`, `set_font`, `set_font_size`, `set_align` |
 | `assets` | `components`, `colors`, `typographies`, `create_component`, `create_color`, `update_color`, `delete_color`, `create_typography`, `update_typography`, `delete_typography`, `apply_token`, `auto_bind_tokens` |
 | `comments` | `list_threads`, `thread_comments`, `create`, `reply`, `resolve`, `delete_thread` |
-| `media` | `list_media`, `upload`, `list_fonts` |
+| `media` | `list_media`, `upload`, `list_fonts`, `upload_font` |
 | `export` | `png`, `svg` |
 | `system` | `query_db`, `profile`, `webhooks`, `snapshots`, `create_snapshot` |
 | `plugin` | `selection`, `context`, `status`, `execute_script`, `focus`, `agent_chat` |
@@ -488,6 +488,19 @@ Upload an image to a file from a URL.
 | `file_id` | string | Yes | The file UUID. |
 | `name` | string | Yes | Name for the media asset. |
 | `url` | string | Yes | Public URL of the image. |
+
+---
+
+### `upload_font`
+Upload a font file from a URL to a team as a variant of a custom font. Call once per weight and style; the text tools then take the font by family name.
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `team_id` | string | Yes | The team UUID. |
+| `font_family` | string | Yes | Family name; files uploaded under the same name share one font. |
+| `url` | string | Yes | Public URL of a TTF, OTF, WOFF or WOFF2 file. |
+| `font_weight` | string | No | "100" to "900" or "950" (default "400"). |
+| `font_style` | string | No | "normal" or "italic" (default "normal"). |
 
 ---
 

@@ -436,13 +436,13 @@ async def test_mcp_tool_modes_compressed_legacy_and_hybrid() -> None:
         "playbook_run",
     }
 
-    # Legacy mode: 77 granular tools
-    assert configure_mcp_tools("legacy") == 77
+    # Legacy mode: 78 granular tools
+    assert configure_mcp_tools("legacy") == 78
     legacy_tools = await mcp.list_tools()
-    assert len(legacy_tools) == 77
+    assert len(legacy_tools) == 78
 
-    # Hybrid mode: 14 + 77 = 91 tools
-    assert configure_mcp_tools("hybrid") == 91
+    # Hybrid mode: 14 + 78 = 92 tools
+    assert configure_mcp_tools("hybrid") == 92
 
     # Restore default compressed mode
     assert configure_mcp_tools("compressed") == 14
@@ -510,7 +510,7 @@ async def test_discover_and_polymorphic_subtools_and_code_mode_batch(
     assert caps_fresh["status"] == "OK"
     assert caps_fresh["cache_status"] == "FRESH"
     assert caps_fresh["compressed_tools_count"] == 14
-    assert caps_fresh["underlying_actions_count"] == 77
+    assert caps_fresh["underlying_actions_count"] == 78
 
     caps_terse = json.loads(
         await discover(action="capabilities", session_id="test-sess", verbosity="terse")
