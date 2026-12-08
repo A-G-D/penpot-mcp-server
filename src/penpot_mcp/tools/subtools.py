@@ -174,8 +174,8 @@ SUBTOOLS_CATALOG: dict[str, dict[str, Any]] = {
     },
     "media": {
         "domain": "Media Assets & Custom Fonts",
-        "actions": ["list_assets", "list_fonts", "upload"],
-        "description": "List file media images, list custom team fonts, and upload media from validated external URLs (SSRF-guarded).",
+        "actions": ["list_assets", "list_fonts", "upload", "upload_font"],
+        "description": "List file media images, list custom team fonts, and upload media or custom font files from validated external URLs (SSRF-guarded).",
     },
     "export": {
         "domain": "Frame & Shape Rendering Export",
@@ -314,7 +314,7 @@ async def discover(
                 "mcp_protocol_version": settings.mcp_protocol_version,
                 "tool_mode": settings.mcp_tool_mode,
                 "compressed_tools_count": len(SUBTOOLS_CATALOG),
-                "underlying_actions_count": 77,
+                "underlying_actions_count": 78,
                 "readiness": {
                     "db_pool_connected": db._pool is not None,
                     "api_client_connected": api._client is not None,
@@ -406,7 +406,7 @@ async def discover(
             schema_payload = {
                 "status": "OK",
                 "tools_count": len(SUBTOOLS_CATALOG),
-                "underlying_actions_count": 77,
+                "underlying_actions_count": 78,
                 "tools": SUBTOOLS_CATALOG,
             }
         _store_if_requested(schema_payload, eff_sid, store_as)
@@ -1385,6 +1385,9 @@ async def media(
     team_id: str | None = None,
     name: str | None = None,
     url: str | None = None,
+    font_family: str | None = None,
+    font_weight: str = "400",
+    font_style: str = "normal",
     verbosity: str = "summary",
     select_fields: list[str] | None = None,
     store_as: str | None = None,
@@ -1392,13 +1395,13 @@ async def media(
 ) -> str:
     """Branch toolset for file media assets, team custom fonts, and SSRF-guarded media upload.
 
-    Route via action: 'list_assets' | 'list_fonts' | 'upload' (or 'help').
+    Route via action: 'list_assets' | 'list_fonts' | 'upload' | 'upload_font' (or 'help').
     """
     from penpot_mcp.tools import media as _media_mod
 
     act = (action or "list_assets").strip().lower()
     tracker = RequestTelemetry("media", act)
-    valid = ["list_assets", "list_fonts", "upload"]
+    valid = ["list_assets", "list_fonts", "upload", "upload_font"]
 
     try:
         if act in ("list_assets", "list_media_assets", "assets"):
@@ -1413,6 +1416,10 @@ async def media(
             if not file_id or not name or not url:
                 return _missing_param_response("media", act, ["file_id", "name", "url"], tracker, verbosity)
             raw = await _media_mod.upload_media(file_id, name, url)
+        elif act == "upload_font":
+            if not team_id or not font_family or not url:
+                return _missing_param_response("media", act, ["team_id", "font_family", "url"], tracker, verbosity)
+            raw = await _media_mod.upload_font(team_id, font_family, url, font_weight, font_style)
         else:
             return _invalid_action_response("media", action, valid, tracker, verbosity)
 
@@ -1698,6 +1705,7 @@ def _build_batch_dispatch() -> dict[str, Any]:
         "list_media_assets": lambda **kw: media(action="list_assets", **kw),
         "list_fonts": lambda **kw: media(action="list_fonts", **kw),
         "upload_media": lambda **kw: media(action="upload", **kw),
+        "upload_font": lambda **kw: media(action="upload_font", **kw),
         "export_frame_png": lambda **kw: export(action="png", **kw),
         "export_frame_svg": lambda **kw: export(action="svg", **kw),
         "query_database": lambda **kw: system(action="query_db", **kw),
